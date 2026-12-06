@@ -47,6 +47,10 @@ PY
 
 # 复制照片（如果存在）
 PHOTO="$(python3 -c "import yaml,sys;print(yaml.safe_load(open('$SRC/profile.yaml')).get('photo') or '')")"
+# 照片路径优先按 assets 目录解析，其次按当前目录
+if [[ -n "$PHOTO" && ! -f "$PHOTO" && -f "$SRC/$PHOTO" ]]; then
+  PHOTO="$SRC/$PHOTO"
+fi
 if [[ -n "$PHOTO" && -f "$PHOTO" ]]; then
   cp "$PHOTO" "$DEST/profile.jpg"
   python3 - "$DEST/resume.typ" <<'PY'
