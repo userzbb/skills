@@ -1,0 +1,24 @@
+# 个人信息源（生成的简历从这里取值）
+name: 张忠波
+phone: "13355215411"
+email: zizimiku@outlook.com
+github: github.com/userzbb
+gender: 男
+birth: "2004.11"
+hometown: 湖北武汉
+
+school: 济南大学
+college: 信息科学与工程学院
+major: 通信工程
+degree: 本科（在读）
+period: 2023.09 – 2027.06
+gpa: 94.23/100
+rank: 专业前 20%
+cet: CET-4 549 / CET-6 473
+courses: 通信原理、信号与系统、数字信号处理、数据通信与计算机网络、电磁场与电磁波
+
+campus_role: 信息科学与工程学院 技术部
+campus_period: 2023.09 – 至今
+
+# 照片（相对仓库根目录）；留空则不启用照片
+photo: profile_picture/zzb.jpeg
