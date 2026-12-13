@@ -8,6 +8,20 @@
 | --- | --- |
 | [typst-resume](typst-resume/SKILL.md) | 中文单页技术简历的 Typst 排版：照片右置、无页码、首行缩进、技能图标行；个人信息写在 `assets/profile.yaml` |
 
+## DevOps / SRE skills 安装脚本
+
+本仓库不 vendor 第三方 skills。`scripts/install-devops-sre-skills.sh` 通过 `npx skills` 全局安装一套 DevOps/SRE skill（`wshobson/agents` + Anthropic + Grafana 官方），不会把 skills 克隆进仓库。脚本使用全局安装，CLI 自动检测 Claude Code，并在 `~/.claude/skills` 建立符号链接（实际文件在 `~/.agents/skills`）。
+
+```bash
+# 查看将执行的命令
+bash scripts/install-devops-sre-skills.sh --dry-run
+
+# 全局安装
+bash scripts/install-devops-sre-skills.sh
+```
+
+验证：`npx skills list -g`，并确认 `~/.claude/skills` 下有对应链接。完整清单、审计说明和可选扩展见 [docs/devops-sre-skills.md](docs/devops-sre-skills.md)。
+
 ## 使用
 
 把某个 skill 目录放到项目的 `.agents/skills/` 下，或直接引用本仓库：
