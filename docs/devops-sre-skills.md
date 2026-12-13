@@ -13,7 +13,6 @@
 | Claude Code | 已安装且存在 `~/.claude` | 用于生成 `~/.claude/skills` 软链接；未安装时仍会安装到 `~/.agents/skills` |
 | Bash | 3.2+ | Linux/macOS 默认 bash 即可；Windows 需 WSL 或 Git Bash |
 | 权限 | 对 `$HOME` 有写权限 | 写入 `~/.agents/skills` 和 `~/.claude/skills`，不需要 root |
-| 仓库访问 | 可直接 clone | 只需脚本时单独下载 `scripts/install-devops-sre-skills.sh` |
 
 ## 安装
 
