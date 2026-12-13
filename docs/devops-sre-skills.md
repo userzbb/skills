@@ -2,9 +2,20 @@
 
 本仓库只保存安装脚本和说明，**不 vendor、不克隆第三方 skills**。脚本通过 `npx skills` 把 skill 安装到用户级目录（默认 `~/.agents/skills`），再链接到本机检测到的 agent。这样多个项目共享同一套 skill，仓库里不会出现第三方代码。
 
-## 安装
+## 前置依赖
 
-前置条件：Node.js 18+（提供 `npx`）。
+| 依赖 | 要求 | 说明 |
+| --- | --- | --- |
+| Node.js | **>= 22.20.0** | 当前 `skills@latest`（1.10.1）的 `engines` 要求；安装 Node 时自带 `npm`/`npx` |
+| npx | 随 Node 安装 | 不需要预先全局安装 Skills CLI，`npx` 会临时拉取 |
+| Git | 可用即可 | Skills CLI 使用 `git` 克隆/解析 skill 仓库 |
+| 网络 | npm registry + GitHub | 需要访问 `registry.npmjs.org`、`github.com`、`api.github.com`；GitHub API 触发限流时会回退到 `git clone`，速度较慢 |
+| Claude Code | 已安装且存在 `~/.claude` | 用于生成 `~/.claude/skills` 软链接；未安装时仍会安装到 `~/.agents/skills` |
+| Bash | 3.2+ | Linux/macOS 默认 bash 即可；Windows 需 WSL 或 Git Bash |
+| 权限 | 对 `$HOME` 有写权限 | 写入 `~/.agents/skills` 和 `~/.claude/skills`，不需要 root |
+| 仓库访问 | 私有仓库需授权 | 其他人使用需有本仓库权限，或只拿 `scripts/install-devops-sre-skills.sh` |
+
+## 安装
 
 ```bash
 # 先看会执行哪些命令
