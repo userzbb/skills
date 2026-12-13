@@ -13,9 +13,9 @@
 
 ## DevOps / SRE skills 安装脚本
 
-本仓库不 vendor 第三方 skills。`scripts/install-devops-sre-skills.sh` 通过 `npx skills` 全局安装一套 DevOps/SRE skill（`wshobson/agents` + Anthropic + Grafana 官方），不会把 skills 克隆进仓库。脚本使用全局安装，CLI 自动检测 Claude Code，并在 `~/.claude/skills` 建立符号链接（实际文件在 `~/.agents/skills`）。
+`scripts/install-devops-sre-skills.sh` 通过 `npx skills` 全局安装一套 DevOps/SRE skill（`wshobson/agents` + Anthropic + Grafana 官方），不把第三方 skills 克隆进仓库。安装位置、符号链接和验证见 [docs/devops-sre-skills.md](docs/devops-sre-skills.md)。
 
-**前置依赖**：Node.js **>= 22.20.0**（含 `npx`）、Git、可访问 npm registry 与 GitHub；Claude Code 已安装时自动链接到 `~/.claude/skills`，否则装到 `~/.agents/skills`。Windows 需 WSL 或 Git Bash。完整说明见 [docs/devops-sre-skills.md](docs/devops-sre-skills.md)。
+**前置依赖**：Node.js **>= 22.20.0**（含 `npx`）、Git、可访问 npm registry 与 GitHub；Windows 需 WSL 或 Git Bash。完整说明见 [docs/devops-sre-skills.md](docs/devops-sre-skills.md)。
 
 ```bash
 # 查看将执行的命令
