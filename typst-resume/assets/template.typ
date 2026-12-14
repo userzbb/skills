@@ -42,6 +42,9 @@
   // 基础字体设定
   set text(font: (font.main, font.cjk), size: size, lang: "zh")
 
+  // 行内代码使用 IBM 字族（等宽 IBM Plex Mono，中文回落到 CJK 字体）
+  show raw: set text(font: (font.mono, font.cjk))
+
   // 标题及小标题样式
   show heading: set text(theme-color, 1.1em)
 
