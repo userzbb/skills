@@ -54,6 +54,7 @@ typst compile resume.typ resume.pdf
 | 要点 | 每条一个“支柱名：问题 → 机制 → 结果”，不用 markdown 列表以外的符号 |
 | 技能 | 最后一段纯文字，格式 `图标 + 名称`，按系统→语言→容器→IaC→交付→观测顺序 |
 | 字体 | 拉丁 `IBM Plex Serif` / `IBM Plex Mono`，中文回落 `Noto Serif CJK SC` |
+| 技术名词 | 不使用行内代码（反引号 / raw）或等宽字体；路径、命令、字段名直接按正文排版 |
 
 ## 内容规则
 
@@ -75,10 +76,13 @@ base=https://raw.githubusercontent.com/google/fonts/main/ofl
 curl -fsSLO $base/ibmplexserif/IBMPlexSerif-Regular.ttf
 curl -fsSLO $base/ibmplexserif/IBMPlexSerif-Bold.ttf
 curl -fsSLO $base/ibmplexmono/IBMPlexMono-Regular.ttf
+base_cjk=https://raw.githubusercontent.com/notofonts/noto-cjk/main/Serif/OTF/SimplifiedChinese
+curl -fsSLO $base_cjk/NotoSerifCJKsc-Regular.otf
+curl -fsSLO $base_cjk/NotoSerifCJKsc-Bold.otf
 fc-cache -f
 ```
 
-缺字体时 Typst 会告警并回落，版式仍可用，但观感会变。
+缺字体时 Typst 会告警并回落，版式仍可用，但观感会变。Windows 可把上述字体安装到 `%LOCALAPPDATA%\Microsoft\Windows\Fonts`（或编译时加 `--font-path fonts`），并用 `typst fonts` 确认能识别 `IBM Plex Serif`、`IBM Plex Mono`、`Noto Serif CJK SC`。
 
 ## 品牌图标
 
