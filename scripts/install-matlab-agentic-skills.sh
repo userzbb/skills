@@ -193,7 +193,7 @@ run_repo() {
   else
     cmd+=(--skill "${names[@]}")
   fi
-  cmd+=(--agent "$SKILLS_AGENT" -g -y --copy --no-telemetry)
+  cmd+=(--agent "$SKILLS_AGENT" -g -y --no-telemetry)
   if (( DRY_RUN )); then
     printf '%q ' "${cmd[@]}"
     printf '\n'
