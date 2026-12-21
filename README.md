@@ -4,7 +4,7 @@
 
 | Skill | 用途 | 安装命令 |
 | --- | --- | --- |
-| [ax7z020](ax7z020/SKILL.md) | ALINX 黑金 AX7Z020 非 B 版开发与调试，含引脚表、Vivado、SDK、HLS 和 PetaLinux 示例 | `npx skills add userzbb/skills --skill ax7z020` |
+| [ax7z020](ax7z020/SKILL.md) | ALINX 黑金 AX7Z020 非 B 版板级资料，含引脚表、MIO、启动、供电与连接器信息 | `npx skills add userzbb/skills --skill ax7z020` |
 | [typst-resume](typst-resume/SKILL.md) | 用 Typst 生成和排版中文单页技术简历，支持照片、技能图标和 PDF 导出 | `npx skills add userzbb/skills --skill typst-resume` |
 
 ## 通过 skills.sh 安装
@@ -44,7 +44,7 @@ npx skills list -g
 
 可以直接对 Agent 说「用 ax7z020 查 LED1 和 KEY1 的球位，写一个按键控制 LED 的 Verilog 模块和 XDC，并说明怎么上板验证」。
 
-也可直接查看[板卡接线与启动](ax7z020/references/board.md)、[芯片球位表](ax7z020/references/pins.csv)、[连接器表](ax7z020/references/connectors.csv)、[示例与验收条件](ax7z020/references/courses.md)和 [PetaLinux 配置](ax7z020/references/petalinux.md)。这些文件随 Skill 一起安装。
+也可直接查看[板卡接线与启动](ax7z020/references/board.md)、[芯片球位表](ax7z020/references/pins.csv)和[连接器表](ax7z020/references/connectors.csv)。这些文件随 Skill 一起安装。
 
 ### typst-resume
 
