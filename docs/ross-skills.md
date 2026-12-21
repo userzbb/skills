@@ -118,3 +118,203 @@ npx skills remove vivado-rtl-lint -g -y
 ```bash
 SKILLS_CLI_VERSION=1.10.1 bash scripts/install-ross-skills.sh
 ```
+
+## MCP 配置步骤
+
+以下流程按 Windows、AMD 工具 2026.2、Ross 2026.12.1 记录；其他版本替换对应路径和文件名。AMD 工具根目录以本机 `F:\AMDDesignTools\2026.2` 为例，MCP 文件放在 `%USERPROFILE%\amd-mcp`。Linux/macOS 把 `.exe`/`.bat`、路径分隔符和目录换成对应平台版本即可。
+
+> 不要把 AMD 账号密码、下载令牌或签名下载链接写进聊天记录或仓库。令牌只在用户自己的终端中生成，下载脚本会自动读取。
+
+### 1. 准备 AMD 工具和下载令牌
+
+1. 安装并确认 Vivado / Vitis / PDM 可用。本机示例：
+
+   ```powershell
+   & "F:\AMDDesignTools\2026.2\Vivado\bin\vivado.bat" -version
+   & "F:\AMDDesignTools\2026.2\Vitis\bin\vitis.bat" --version
+   ```
+
+2. 在**管理员 CMD 或 PowerShell** 中运行安装器自带的令牌工具，按提示登录 AMD 账号。不要把账号密码发给 Agent：
+
+   ```cmd
+   F:\AMDDesignTools\.xinstall\2026.2\bin\xsetup.bat -b AuthTokenGen
+   ```
+
+   成功后会写入 `%USERPROFILE%\.Xilinx\wi_authentication_key`，有效期约 7 天。令牌过期时重新运行上面的命令。
+
+3. 如果已经安装 Ross Skills，可以直接使用 `ross-setup` Skill 的下载脚本；先检查令牌并只请求下载链接：
+
+   ```powershell
+   $py = "F:\AMDDesignTools\2026.2\tps\win64\python-3.13.0\python.exe"
+   $dl = "$env:USERPROFILE\.agents\skills\ross-setup\scripts\oms_download.py"
+   & $py -I $dl --version 2026.12.1 --links-only `
+     vivado-mcp-server-oms-windows-amd64-2026.12.1.exe `
+     chipscope-mcp-onefile-win-2026.12.1.zip `
+     pdm-mcp-server-windows-amd64-2026.12.1.zip `
+     xsdb-mcp-server-2026.12.1-windows-amd64.zip
+   ```
+
+   这里的 `--version` 是 **Ross 发布版本**（例如 `2026.12.1`），不是 Vivado 版本。没有 `oms_download.py` 时，也可以从 AMD 官网的 [Ross Agentic AI 下载页](https://www.amd.com/en/support/downloads/ross-agentic-ai.html) 手动下载同名文件。
+
+### 2. 下载、校验和解压
+
+```powershell
+$out = "$env:USERPROFILE\amd-mcp"
+New-Item -ItemType Directory -Force $out | Out-Null
+
+& $py -I $dl --version 2026.12.1 --out $out `
+  vivado-mcp-server-oms-windows-amd64-2026.12.1.exe `
+  chipscope-mcp-onefile-win-2026.12.1.zip `
+  pdm-mcp-server-windows-amd64-2026.12.1.zip `
+  xsdb-mcp-server-2026.12.1-windows-amd64.zip
+```
+
+下载后核对每个文件的 SHA-256 与 AMD 页面/脚本输出，并解除 Windows 下载阻止、解压归档：
+
+```powershell
+Get-ChildItem $out -Filter *.zip | ForEach-Object {
+  Expand-Archive -Path $_.FullName -DestinationPath $out -Force
+}
+Get-ChildItem $out -Recurse -File | Unblock-File
+```
+
+整理后的目录应包含：
+
+```text
+%USERPROFILE%\amd-mcp\
+├── vivado-mcp-server-oms-windows-amd64-2026.12.1.exe
+├── chipscope-mcp\chipscope-mcp-onefile-win\chipscope-mcp.exe
+├── pdm-mcp\pdm-mcp-server-windows-amd64-2026.12.1.exe
+└── xsdb-mcp-server-2026.12.1-windows-amd64\xsdb-mcp-server.exe
+```
+
+`xsdb-mcp-server-...` 目录中的 `scripts\` 必须和 `xsdb-mcp-server.exe` 放在一起；`pdm-mcp` 目录中的 `pdm-mcp-*.exe` 保持原路径即可。
+
+### 3. 连接前自检
+
+```powershell
+$mcp = "$env:USERPROFILE\amd-mcp"
+$amd = "F:\AMDDesignTools\2026.2"
+
+# Vivado MCP 版本
+& "$mcp\vivado-mcp-server-oms-windows-amd64-2026.12.1.exe" --version
+
+# PDM MCP 必须显式指定 pdm launcher
+& "$mcp\pdm-mcp\pdm-mcp-server-windows-amd64-2026.12.1.exe" `
+  --verify --pdm-bin "$amd\PDM\bin\pdm.bat"
+# 预期最后一行：[pdm-mcp] ready
+
+# ChipScope 的只读预检；指定 cs_server，避免依赖客户端继承 PATH
+$env:CHIPSCOPE_MCP_CS_SERVER = "$amd\Vivado\bin\cs_server.bat"
+& "$mcp\chipscope-mcp\chipscope-mcp-onefile-win\chipscope-mcp.exe" `
+  doctor --dry-run --dir "E:\path\to\workspace"
+# 预期最后一行：DRY RUN: PASSED -- install would succeed
+
+# XSDB MCP
+& "$mcp\xsdb-mcp-server-2026.12.1-windows-amd64\xsdb-mcp-server.exe" --help
+```
+
+实际验证结果：Vivado MCP Server `2026.12.1`、PDM `ready`、ChipScope `2026.12.1` / `DRY RUN: PASSED`、XSDB MCP 列出 9 个工具。未连接板卡时，`chipscope_version` 和 `vivado_list_sessions` 仍应正常返回。
+
+### 4. 五个 MCP 入口
+
+| 名称 | 传输 | 命令 / URL | 参数和环境变量 |
+| --- | --- | --- | --- |
+| `amd-doc-search` | HTTP | `https://ross.amd.com/mcp/doc-search` | 无需凭据 |
+| `vivado-mcp-server` | stdio | `vivado-mcp-server-oms-windows-amd64-2026.12.1.exe` | `args: ["--stdio"]`；`VIVADO_PATH` 指向 `Vivado\bin\vivado.bat` |
+| `chipscope` | stdio | `chipscope-mcp-onefile-win\chipscope-mcp.exe` | `args: ["start"]`；`CHIPSCOPE_MCP_CS_SERVER` 指向 `Vivado\bin\cs_server.bat`；`CHIPSCOPE_MCP_OUTPUT_DIR` 指向输出目录 |
+| `pdm` | stdio | `pdm-mcp\pdm-mcp-server-windows-amd64-2026.12.1.exe` | `args: ["--pdm-bin", "...\\PDM\\bin\\pdm.bat"]` |
+| `xsdb` | stdio | `xsdb-mcp-server-...\xsdb-mcp-server.exe` | `args: ["--xsdb-path", "<Vitis 安装根目录>"]` |
+
+注意：`--xsdb-path` 是 Vitis 安装根目录（包含 `bin\xsdb.bat` 的目录），不要再加 `bin\xsdb`。`VIVADO_PATH` 是 launcher 的完整路径，不是 `Vivado` 目录。客户端通常不继承终端 PATH，所以这四项路径都应显式写入配置。
+
+### 5. 方式 A：Magpie 统一路由（当前采用）
+
+Magpie 中可以统一管理五个 MCP 服务，并启用 MCP 路由。做法是：
+
+1. 在 Magpie 的 MCP 设置中添加上述五个服务，按第 4 节的命令、参数和 `env` 填写，并确认每个服务能启动。
+2. 开启 Magpie 的 MCP 路由，把五个服务路由给 omp。
+3. omp 的 `~/.omp/agent/mcp.json` 只保留 Magpie HTTP 入口，不再重复添加五个直连服务：
+
+   ```json
+   {
+     "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json",
+     "mcpServers": {
+       "magpie": {
+         "type": "http",
+         "url": "http://127.0.0.1:3425/mcp/magpie/hub/omp"
+       }
+     }
+   }
+   ```
+
+4. 重启 Magpie/omp，确认 Magpie Hub 的工具列表包含 `amd-doc-search__*`、`vivado-mcp-server__*`、`chipscope__*`、`pdm__*`、`xsdb__*`。本机配置完成后 Hub 返回 190 个工具，其中 AMD 相关 55 个。
+
+如果 omp 仍显示路由开启前的工具数量，重启 omp 让 MCP 重新发现工具；不要同时保留直连条目，否则会出现重复工具。
+
+### 6. 方式 B：直接配置给 omp（不使用 Magpie 路由时）
+
+如果不通过 Magpie，可以在 `~/.omp/agent/mcp.json` 中直接放入五个服务。以下示例路径按本机默认值，按实际用户名和安装盘修改：
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json",
+  "mcpServers": {
+    "amd-doc-search": {
+      "type": "http",
+      "url": "https://ross.amd.com/mcp/doc-search"
+    },
+    "vivado-mcp-server": {
+      "type": "stdio",
+      "command": "C:/Users/<you>/amd-mcp/vivado-mcp-server-oms-windows-amd64-2026.12.1.exe",
+      "args": ["--stdio"],
+      "env": {
+        "VIVADO_PATH": "F:/AMDDesignTools/2026.2/Vivado/bin/vivado.bat"
+      },
+      "timeout": 7200000
+    },
+    "chipscope": {
+      "type": "stdio",
+      "command": "C:/Users/<you>/amd-mcp/chipscope-mcp/chipscope-mcp-onefile-win/chipscope-mcp.exe",
+      "args": ["start"],
+      "env": {
+        "CHIPSCOPE_MCP_OUTPUT_DIR": "C:/Users/<you>/chipscope-mcp-out",
+        "CHIPSCOPE_MCP_CS_SERVER": "F:/AMDDesignTools/2026.2/Vivado/bin/cs_server.bat"
+      },
+      "timeout": 180000
+    },
+    "pdm": {
+      "type": "stdio",
+      "command": "C:/Users/<you>/amd-mcp/pdm-mcp/pdm-mcp-server-windows-amd64-2026.12.1.exe",
+      "args": ["--pdm-bin", "F:/AMDDesignTools/2026.2/PDM/bin/pdm.bat"]
+    },
+    "xsdb": {
+      "type": "stdio",
+      "command": "C:/Users/<you>/amd-mcp/xsdb-mcp-server-2026.12.1-windows-amd64/xsdb-mcp-server.exe",
+      "args": ["--xsdb-path", "F:/AMDDesignTools/2026.2/Vitis"]
+    }
+  }
+}
+```
+
+不要同时使用方式 A 和方式 B：否则同一批工具会被加载两遍。直接配置 stdio 服务时，如果首次发现阶段服务尚未启动完毕，可以在 omp 中增大 `mcp.startupTimeoutMs`（例如设为 `15000`），或者重启 omp；ChipScope 工具数量较多时，omp 可能以 `mcp-chipscope` 子命令而不是单个 `mcp__` 工具形式展示，这是正常行为。
+
+### 7. 在客户端验收
+
+重启客户端后，检查以下工具：
+
+- `vivado_doc_search`：查询 `connect_hw_server default URL`，应返回 `docs.amd.com` 的 UG835 结果；Magpie 中工具名带前缀 `amd-doc-search__vivado_doc_search`。
+- `vivado_list_sessions`：应返回空会话列表或现有会话；随后调用 `vivado_start`（`working_dir` 为工程目录，`session_type` 为 `general` 或 `ipi`），在 `vivado_execute` 中执行 `puts [version -short]; puts [info nameofexecutable]`，最后 `vivado_stop`。本机验证到 `2026.2`。
+- `chipscope_version`：应返回 `chipscope_mcp_version: 2026.12.1` 和 bundled `chipscopy` 版本。
+- `pdm_diag`：应返回 `server_version: 2026.12.1`、`tool_count: 11`；首次使用前 `session_state` 为 `not running` 是正常的。
+- `xsdb_session_info`（参数 `info: "list"`）：无会话时返回无活动会话，或返回已创建的 XSDB 会话。
+
+常见问题：
+
+- **Vivado 路径不对或找不到版本**：在配置中显式设置 `VIVADO_PATH`，使用完整 `vivado.bat` 路径，并重启客户端。
+- **XSDB 报路径错误**：`--xsdb-path` 填 Vitis 根目录，不能包含 `bin/xsdb`。
+- **ChipScope 找不到 `cs_server`**：设置 `CHIPSCOPE_MCP_CS_SERVER`；`cs_server` 必须与 Vivado 版本匹配。
+- **OMS 返回 403/404 或 token 错误**：重新运行 `xsetup.bat -b AuthTokenGen`；检查 `--version` 和文件名是否与 AMD 页面一致。
+- **工具重复或数量异常**：确认只使用 Magpie 路由或直连配置中的一种，然后重启客户端。
+
+以上流程在 Windows 11、AMD 工具 2026.2、Ross MCP `2026.12.1` 上验证；技能和 MCP 版本升级后按相同步骤重新检查工具清单。
