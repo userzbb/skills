@@ -96,6 +96,20 @@ bash scripts/install-ross-skills.sh
 
 脚本只安装 Skills，不安装 Vivado、Vitis、PDM 或 MCP 服务器。前置要求、MCP 配置和完整清单见 [Ross Skills 安装说明](docs/ross-skills.md)。
 
+## 可选工具 · 安装 MathWorks MATLAB / Simulink Agentic Skills
+
+[MathWorks Agentic Skills](docs/matlab-agentic-skills.md) 是 MathWorks 官方的 MATLAB / Simulink AI Skills 与 MATLAB MCP Server，上游为 [matlab/matlab-agentic-toolkit](https://github.com/matlab/matlab-agentic-toolkit) 和 [matlab/simulink-agentic-toolkit](https://github.com/matlab/simulink-agentic-toolkit)。使用独立的[安装脚本](scripts/install-matlab-agentic-skills.sh)安装本机当前使用的 18 个 Simulink Agentic Toolkit Skills：
+
+```bash
+# 先预览
+bash scripts/install-matlab-agentic-skills.sh --dry-run
+
+# 安装本机使用的 18 个 Skills（上游全部 59 个加 --all）
+bash scripts/install-matlab-agentic-skills.sh
+```
+
+脚本只安装 Skills，不安装 MATLAB MCP Server 或 MATLAB 工具箱。完整安装、MATLAB/Simulink Agentic Toolkit 的区别，以及通过 Magpie 统一代理 `matlab` MCP 的配置步骤，见 [MathWorks Agentic Skills 安装说明](docs/matlab-agentic-skills.md)。
+
 ## 延伸阅读
 
 [userzbb/personal-skills](https://github.com/userzbb/personal-skills) 是独立维护的中文学习手册，涵盖 CI/CD、Kubernetes、可观测性、故障处理和 Linux 服务等主题，可直接在线阅读。
