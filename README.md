@@ -1,52 +1,87 @@
-# skills
+# Agent Skills
 
-个人维护的 agent skills、DevOps/SRE 安装脚本与学习资料索引。
+本仓库提供两个可独立安装的 Skill。点击名称查看使用说明，或在项目目录运行对应的安装命令。
 
-## 仓库内容
+| Skill | 用途 | 安装命令 |
+| --- | --- | --- |
+| [ax7z020](ax7z020/SKILL.md) | ALINX 黑金 AX7Z020 非 B 版开发与调试，含引脚表、Vivado、SDK、HLS 和 PetaLinux 示例 | `npx skills add userzbb/skills --skill ax7z020` |
+| [typst-resume](typst-resume/SKILL.md) | 用 Typst 生成和排版中文单页技术简历，支持照片、技能图标和 PDF 导出 | `npx skills add userzbb/skills --skill typst-resume` |
 
-| 路径 | 用途 |
-| --- | --- |
-| [typst-resume](typst-resume/SKILL.md) | 中文单页技术简历的 Typst 排版：照片右置、无页码、首行缩进、技能图标行；个人信息写在 `assets/profile.yaml` |
-| [scripts/install-devops-sre-skills.sh](scripts/install-devops-sre-skills.sh) | 一键全局安装 20 个 DevOps/SRE skills |
-| [docs/devops-sre-skills.md](docs/devops-sre-skills.md) | 安装清单、前置依赖、审计说明与可选扩展 |
-| [personal-skills](https://github.com/userzbb/personal-skills) | 对应 20 个 skill 的中文学习手册（独立仓库） |
+## 通过 skills.sh 安装
 
-## DevOps / SRE skills 安装脚本
+准备 Node.js 22.20.0 或更高版本（含 `npx`）和 Git，确保能访问 npm 和 GitHub。[skills.sh CLI](https://skills.sh/docs/cli) 可直接从 GitHub 仓库安装，无需先克隆仓库或在网站上搜索。
 
-`scripts/install-devops-sre-skills.sh` 通过 `npx skills` 全局安装一套 DevOps/SRE skill（`wshobson/agents` + Anthropic + Grafana 官方），不把第三方 skills 克隆进仓库。安装位置、符号链接和验证见 [docs/devops-sre-skills.md](docs/devops-sre-skills.md)。
-
-**前置依赖**：Node.js **>= 22.20.0**（含 `npx`）、Git、可访问 npm registry 与 GitHub；Windows 需 WSL 或 Git Bash。完整说明见 [docs/devops-sre-skills.md](docs/devops-sre-skills.md)。
+**只安装一个**，按需复制其中一条命令。
 
 ```bash
-# 查看将执行的命令
-bash scripts/install-devops-sre-skills.sh --dry-run
-
-# 全局安装
-bash scripts/install-devops-sre-skills.sh
+npx skills add userzbb/skills --skill ax7z020
 ```
 
-验证：`npx skills list -g`，并确认 `~/.claude/skills` 下有对应链接。完整清单、审计说明和可选扩展见 [docs/devops-sre-skills.md](docs/devops-sre-skills.md)。
+```bash
+npx skills add userzbb/skills --skill typst-resume
+```
 
-## 学习手册
+**两个都安装**，运行下面的命令并按提示选择 Agent。
 
-20 个 skill 的逆向学习文档单独维护在 [userzbb/personal-skills](https://github.com/userzbb/personal-skills)，覆盖 CI/CD、GitLab CI、ArgoCD、Helm、Kubernetes、数据库迁移、Prometheus/PromQL、Grafana、Loki、OpenTelemetry、SLO、告警、Runbook、On-call 和复盘。本仓库只保留安装脚本与 skill 清单，不 vendor 第三方 skill 代码。
+```bash
+npx skills add userzbb/skills --skill ax7z020 typst-resume
+```
 
-## 使用
+默认安装到当前项目。要在多个项目中使用，可在安装命令末尾加 `-g`。要指定 Agent，可加 `--agent codex` 或 `--agent claude-code`。
 
-`typst-resume` 可以直接复制到项目的 `.agents/skills/` 下：
+```bash
+# 预览仓库中可用的 Skills，不执行安装
+npx skills add userzbb/skills --list
+
+# 分别查看当前项目和用户全局已安装的 Skills
+npx skills list
+npx skills list -g
+```
+
+## 安装后怎么用
+
+### ax7z020
+
+可以直接对 Agent 说「用 ax7z020 查 LED1 和 KEY1 的球位，写一个按键控制 LED 的 Verilog 模块和 XDC，并说明怎么上板验证」。
+
+也可直接查看[板卡接线与启动](ax7z020/references/board.md)、[芯片球位表](ax7z020/references/pins.csv)、[连接器表](ax7z020/references/connectors.csv)、[示例与验收条件](ax7z020/references/courses.md)和 [PetaLinux 配置](ax7z020/references/petalinux.md)。这些文件随 Skill 一起安装。
+
+### typst-resume
+
+可以让 Agent 按[排版指南](typst-resume/references/style-guide.md)生成简历。也可以用 Bash、Python 3（需 PyYAML）和 Typst 手动生成。以下命令以项目安装在 `.agents/skills/` 为例，目标目录请选用新目录。
+
+```bash
+bash .agents/skills/typst-resume/scripts/new-resume.sh ~/resume-demo
+cd ~/resume-demo
+```
+
+脚本会带入示例资料。先在生成目录中替换 `resume.typ` 里的姓名、联系方式和经历，替换或移除示例照片，再编译并检查 PDF。
+
+```bash
+typst compile resume.typ resume.pdf
+```
+
+模板源自 [OrangeX4/Chinese-Resume-in-Typst](https://github.com/OrangeX4/Chinese-Resume-in-Typst)，图标来自 Simple Icons 与 Font Awesome。
+
+## 可选工具 · 批量安装第三方 DevOps / SRE Skills
+
+[安装脚本](scripts/install-devops-sre-skills.sh) 从 `wshobson/agents`、`anthropics/knowledge-work-plugins` 和 `grafana/skills` 拉取 20 个第三方 Skills。上面的两条单项安装命令都不会运行此脚本。完整清单、依赖和审计说明见[安装指南](docs/devops-sre-skills.md)。Windows 可使用 WSL 或 Git Bash。
+
+先克隆仓库并预览命令。已有仓库副本时，直接在仓库根目录运行最后一行。
 
 ```bash
 git clone https://github.com/userzbb/skills.git
-cp -r skills/typst-resume <project>/.agents/skills/
+cd skills
+bash scripts/install-devops-sre-skills.sh --dry-run
 ```
 
-生成简历：
+确认清单后再执行。脚本会**全局安装并跳过逐项确认**。
 
 ```bash
-bash .agents/skills/typst-resume/scripts/new-resume.sh ~/resume
-cd ~/resume && typst compile resume.typ resume.pdf
+bash scripts/install-devops-sre-skills.sh
+npx skills list -g
 ```
 
-## 模板来源
+## 延伸阅读
 
-[OrangeX4/Chinese-Resume-in-Typst](https://github.com/OrangeX4/Chinese-Resume-in-Typst)，图标来自 simple-icons 与 Font Awesome。
+[userzbb/personal-skills](https://github.com/userzbb/personal-skills) 是独立维护的中文学习手册，涵盖 CI/CD、Kubernetes、可观测性、故障处理和 Linux 服务等主题，可直接在线阅读。
