@@ -98,17 +98,20 @@ bash scripts/install-ross-skills.sh
 
 ## 可选工具 · 安装 MathWorks MATLAB / Simulink Agentic Skills
 
-[MathWorks Agentic Skills](docs/matlab-agentic-skills.md) 是 MathWorks 官方的 MATLAB / Simulink AI Skills 与 MATLAB MCP Server，上游为 [matlab/matlab-agentic-toolkit](https://github.com/matlab/matlab-agentic-toolkit) 和 [matlab/simulink-agentic-toolkit](https://github.com/matlab/simulink-agentic-toolkit)。使用独立的[安装脚本](scripts/install-matlab-agentic-skills.sh)安装本机当前使用的 18 个 Simulink Agentic Toolkit Skills：
+[MathWorks Agentic Skills](docs/matlab-agentic-skills.md) 是 MathWorks 官方的 MATLAB / Simulink AI Skills 与 MATLAB MCP Server，上游为 [matlab/matlab-agentic-toolkit](https://github.com/matlab/matlab-agentic-toolkit) 和 [matlab/simulink-agentic-toolkit](https://github.com/matlab/simulink-agentic-toolkit)。使用独立的[安装脚本](scripts/install-matlab-agentic-skills.sh)安装通信工程推荐组合（MATK 66 + SATK 44，共 110 个 Skills）：
 
 ```bash
 # 先预览
 bash scripts/install-matlab-agentic-skills.sh --dry-run
 
-# 安装本机使用的 18 个 Skills（上游全部 59 个加 --all）
+# 安装通信工程组（110 个）
 bash scripts/install-matlab-agentic-skills.sh
+
+# 需要时安装上游全部 221 个 Skills
+bash scripts/install-matlab-agentic-skills.sh --all
 ```
 
-脚本只安装 Skills，不安装 MATLAB MCP Server 或 MATLAB 工具箱。完整安装、MATLAB/Simulink Agentic Toolkit 的区别，以及通过 Magpie 统一代理 `matlab` MCP 的配置步骤，见 [MathWorks Agentic Skills 安装说明](docs/matlab-agentic-skills.md)。
+脚本只安装 Skills 到 `~\.agents\skills`，不安装 MATLAB MCP Server 或 MATLAB 工具箱；使用 Magpie 时，Library 接管与启用由用户在 Magpie 中手动完成。完整安装、MATLAB/Simulink Agentic Toolkit 的区别，以及通过 Magpie 统一代理 `matlab` MCP 的配置步骤，见 [MathWorks Agentic Skills 安装说明](docs/matlab-agentic-skills.md)。
 
 ## 延伸阅读
 
