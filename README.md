@@ -82,6 +82,20 @@ bash scripts/install-devops-sre-skills.sh
 npx skills list -g
 ```
 
+## 可选工具 · 安装 AMD Ross 硬件 Skills
+
+[AMD Ross Skills](docs/ross-skills.md) 是 AMD 官方的 FPGA/SoC 开发 Skills，上游为 [Xilinx/ross-ai-assistant](https://github.com/Xilinx/ross-ai-assistant)。它与上面的 DevOps / SRE 安装分开维护，使用单独的 [安装脚本](scripts/install-ross-skills.sh)：
+
+```bash
+# 先预览
+bash scripts/install-ross-skills.sh --dry-run
+
+# 全局安装 Ross Skills（101 个）
+bash scripts/install-ross-skills.sh
+```
+
+脚本只安装 Skills，不安装 Vivado、Vitis、PDM 或 MCP 服务器。前置要求、MCP 配置和完整清单见 [Ross Skills 安装说明](docs/ross-skills.md)。
+
 ## 延伸阅读
 
 [userzbb/personal-skills](https://github.com/userzbb/personal-skills) 是独立维护的中文学习手册，涵盖 CI/CD、Kubernetes、可观测性、故障处理和 Linux 服务等主题，可直接在线阅读。
