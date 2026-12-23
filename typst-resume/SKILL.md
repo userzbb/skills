@@ -21,7 +21,10 @@ description: 中文单页技术简历的 Typst 排版与生成：照片右置、
 assets/
   template.typ          # 版式母版（只读，不要在用户副本里改）
   resume-example.typ    # 已填好的示例，含所有版式写法
-  icons/                # fa-*.svg（模板图标）与 si-*.svg（品牌图标）
+  icons/                # fa-*.svg、si-*.svg 及已收录的工具专用 SVG 图标
+references/
+  style-guide.md        # 版式、写作与校验规则
+  icon-guide.md         # 技能图标查找来源、单色改色、正方形取景防错与验收规范
 scripts/
   new-resume.sh         # 复制模板到目标目录并生成 resume.typ
 ```
@@ -94,7 +97,9 @@ curl -fsSL -o icons/si-xxx.svg \
 sed -i 's|<path d=|<path fill="#1f4e79" d=|g' icons/si-xxx.svg
 ```
 
-没有官方图标的（如 Alertmanager、Node Exporter）保持纯文字，不要用相似 logo 代替。
+使用非 `si-` 命名的图标（含 `fa-*` 与专用图标）时，把 `resume.typ` 里的 `t(path, label)` 定义为按完整相对路径加载 `image(path, height: 0.8em)`（如 `#t("icons/icon-make.svg", [Make])`），不要用只拼 `icons/si-<name>.svg` 的 `ti(name)`。
+
+**新增或修改技能图标前必读 [references/icon-guide.md](references/icon-guide.md)**（怎么按来源找到合适图标、单色改色只改色值不剥 class、正方形 viewBox 只取长边扩边不裁切、禁止手工描边转矢量，以及改完必须渲染大图+实际尺寸图做五看验收）。核心规则：图标用纯 SVG、单色 `#1f4e79`（保留白色镂空）、尺寸统一 `0.8em`；无官方图标时可用第三方图标库的图形符号配明确标签，但绝不用假 logo 冒充官方 logo。
 
 ## 校验
 
