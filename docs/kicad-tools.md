@@ -120,7 +120,7 @@ git clone --depth 1 --branch stable https://github.com/mixelpixx/KiCAD-MCP-Serve
 ( cd "$INSTALL_DIR" && npm install && npm run build )
 "$KICAD_PYTHON" -m pip install -r "$INSTALL_DIR/requirements.txt"
 magpie library mcp add kicad node "$INSTALL_DIR/dist/index.js" \
-  env=KICAD_PYTHON="$KICAD_PYTHON" env=LOG_LEVEL=error --local
+  env=KICAD_PYTHON="$KICAD_PYTHON" env=LOG_LEVEL=error env=PYTHONUTF8=0 --local
 magpie library sync
 ```
 
@@ -134,7 +134,8 @@ MCP 配置（任意 MCP client）：
       "args": ["F:\\Program Files\\KiCAD-MCP-Server\\dist\\index.js"],
       "env": {
         "KICAD_PYTHON": "F:\\Program Files\\KiCad\\10.0\\bin\\python.exe",
-        "LOG_LEVEL": "error"
+        "LOG_LEVEL": "error",
+        "PYTHONUTF8": "0"
       }
     }
   }
@@ -142,6 +143,8 @@ MCP 配置（任意 MCP client）：
 ```
 
 上游也提供 `setup-windows.ps1`（会改写 Claude Desktop 等客户端配置，按需使用）。升级：`git pull && npm install && npm run build`。
+
+注意（Windows 中文系统）：如果父进程环境设置了 `PYTHONUTF8=1`（如某些 agent 默认），`kicad-cli` 的本地化输出（GBK）会解码失败，导致工具报 `'NoneType' object has no attribute 'strip'`。配置里保留 `"PYTHONUTF8": "0"` 可避免。
 
 ## 4. PDF 原理图转为 KiCad 工程：`lucatib/kicad-mcp`
 
@@ -158,8 +161,10 @@ uvx qbtapp-kicad-mcp                     # 作为 stdio MCP server 运行
 Magpie 注册（可选）：
 
 ```bash
-magpie library mcp add kicad-pdf uvx qbtapp-kicad-mcp --local
+magpie library mcp add kicad-pdf uvx qbtapp-kicad-mcp env=PYTHONUTF8=0 --local
 ```
+
+注意（Windows 中文系统）：同第 3 节，父进程若 `PYTHONUTF8=1`，`import_pdf` 读取 KiCad 版本时会被 `kicad-cli` 的 GBK 输出打断；实测加 `PYTHONUTF8=0` 后正常。
 
 ## 5. 推荐组合
 

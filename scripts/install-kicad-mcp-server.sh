@@ -84,7 +84,7 @@ if (( DRY_RUN )); then
   echo "[dry-run] git clone --depth 1 --branch stable $REPO $INSTALL_DIR  (or git pull if present)"
   echo "[dry-run] (cd $INSTALL_DIR && npm install --no-audit --no-fund && npm run build)"
   echo "[dry-run] \"$KPY\" -m pip install -r $INSTALL_DIR/requirements.txt"
-  echo "[dry-run] magpie library mcp add $MCP_NAME node \"$INDEX\" env=KICAD_PYTHON=\"$KPY_WIN\" env=LOG_LEVEL=error --local"
+  echo "[dry-run] magpie library mcp add $MCP_NAME node \"$INDEX\" env=KICAD_PYTHON=\"$KPY_WIN\" env=LOG_LEVEL=error env=PYTHONUTF8=0 --local"
   echo "[dry-run] magpie library sync"
   exit 0
 fi
@@ -99,11 +99,12 @@ fi
 "$KPY" -m pip install -r "$INSTALL_DIR/requirements.txt"
 
 if command -v magpie >/dev/null 2>&1; then
-  magpie library mcp add "$MCP_NAME" node "$INDEX" env=KICAD_PYTHON="$KPY_WIN" env=LOG_LEVEL=error --local
+  # PYTHONUTF8=0: localised kicad-cli output (e.g. Chinese Windows GBK) fails to decode when the parent env sets PYTHONUTF8=1.
+  magpie library mcp add "$MCP_NAME" node "$INDEX" env=KICAD_PYTHON="$KPY_WIN" env=LOG_LEVEL=error env=PYTHONUTF8=0 --local
   magpie library sync
 else
   echo "magpie not found. Add this MCP server to your client manually:"
-  printf '{"mcpServers":{"%s":{"command":"node","args":["%s"],"env":{"KICAD_PYTHON":"%s","LOG_LEVEL":"error"}}}}\n' "$MCP_NAME" "$INDEX" "$KPY_WIN"
+  printf '{"mcpServers":{"%s":{"command":"node","args":["%s"],"env":{"KICAD_PYTHON":"%s","LOG_LEVEL":"error","PYTHONUTF8":"0"}}}}\n' "$MCP_NAME" "$INDEX" "$KPY_WIN"
 fi
 
 echo "Installed $MCP_NAME from $INSTALL_DIR. Restart your agent/Magpie session to load the kicad__* tools."
