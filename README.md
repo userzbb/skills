@@ -98,34 +98,28 @@ bash scripts/install-ross-skills.sh
 
 ## 可选工具 · 安装 MathWorks MATLAB / Simulink Agentic Skills
 
-[MathWorks Agentic Skills](docs/matlab-agentic-skills.md) 是 MathWorks 官方的 MATLAB / Simulink AI Skills 与 MATLAB MCP Server，上游为 [matlab/matlab-agentic-toolkit](https://github.com/matlab/matlab-agentic-toolkit) 和 [matlab/simulink-agentic-toolkit](https://github.com/matlab/simulink-agentic-toolkit)。使用独立的[安装脚本](scripts/install-matlab-agentic-skills.sh)安装通信工程推荐组合（MATK 66 + SATK 44，共 110 个 Skills）：
+[MathWorks Agentic Skills](docs/matlab-agentic-skills.md) 是 MathWorks 官方的 MATLAB / Simulink AI Skills 与 MATLAB MCP Server，上游为 [matlab/matlab-agentic-toolkit](https://github.com/matlab/matlab-agentic-toolkit) 和 [matlab/simulink-agentic-toolkit](https://github.com/matlab/simulink-agentic-toolkit)。使用独立的[安装脚本](scripts/install-matlab-agentic-skills.sh)直接安装两个上游仓库的全部 Skills：
 
 ```bash
 # 先预览
 bash scripts/install-matlab-agentic-skills.sh --dry-run
 
-# 安装通信工程组（110 个）
+# 安装上游全部 Skills
 bash scripts/install-matlab-agentic-skills.sh
-
-# 需要时安装上游全部 221 个 Skills
-bash scripts/install-matlab-agentic-skills.sh --all
 ```
 
 脚本只安装 Skills 到 `~\.agents\skills`，不安装 MATLAB MCP Server 或 MATLAB 工具箱；使用 Magpie 时，Library 接管与启用由用户在 Magpie 中手动完成。完整安装、MATLAB/Simulink Agentic Toolkit 的区别，以及通过 Magpie 统一代理 `matlab` MCP 的配置步骤，见 [MathWorks Agentic Skills 安装说明](docs/matlab-agentic-skills.md)。
 
 ## 可选工具 · 安装 KiCad 分析与 PCB 工具
 
-[KiCad 工具说明](docs/kicad-tools.md) 汇总第三方 KiCad 分析 Skills（上游 [aklofas/kicad-happy](https://github.com/aklofas/kicad-happy)）、Kelvin 编辑器/CLI/MCP 配置，以及可选的 PDF→KiCad 导入工具。使用独立的[安装脚本](scripts/install-kicad-happy-skills.sh)安装 kicad-happy：
+[KiCad 工具说明](docs/kicad-tools.md) 汇总第三方 KiCad 分析 Skills（上游 [aklofas/kicad-happy](https://github.com/aklofas/kicad-happy)）、Kelvin 编辑器/CLI/MCP 配置，以及可选的 PDF→KiCad 导入工具。使用独立的[安装脚本](scripts/install-kicad-happy-skills.sh)直接安装上游全部 Skills：
 
 ```bash
 # 先预览
 bash scripts/install-kicad-happy-skills.sh --dry-run
 
-# 安装推荐组合（6 个）：kicad spice emc datasheets bom jlcpcb
+# 安装上游全部 Skills
 bash scripts/install-kicad-happy-skills.sh
-
-# 需要全部 11 个上游 skills
-bash scripts/install-kicad-happy-skills.sh --all
 ```
 
 脚本只安装 Skills 到 `~\.agents\skills`，不安装 KiCad、Kelvin 或 MCP 服务器；Kelvin（KiCad 10 编辑器 + MCP）与 `mixelpixx/KiCAD-MCP-Server`、`lucatib/kicad-mcp`（PDF 导入）的安装和 MCP 配置步骤见 [KiCad 工具说明](docs/kicad-tools.md)。

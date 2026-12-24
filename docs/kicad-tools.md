@@ -8,17 +8,14 @@
 - 性质：纯 Python 3.10+ 的 Skills，**不需要安装 KiCad**；直接解析 `.kicad_sch`、`.kicad_pcb`、Gerber，或读取 PDF 原理图作为参考设计。
 - 安全审计：`kicad` 在 skills.sh 上为 Gen **Safe**、Socket **Critical（gptAnomaly）**、Snyk **Medium**。启用前查看 `SKILL.md` 与 `scripts/`。
 
-安装（本仓库脚本，全局安装到 `~/.agents/skills`）：
+安装（本仓库脚本，全局安装到 `~/.agents/skills`，直接安装上游全部 11 个 Skills）：
 
 ```bash
 # 先预览
 bash scripts/install-kicad-happy-skills.sh --dry-run
 
-# 安装推荐组合（6 个）：kicad spice emc datasheets bom jlcpcb
+# 安装上游全部 Skills
 bash scripts/install-kicad-happy-skills.sh
-
-# 需要全部 11 个上游 skills
-bash scripts/install-kicad-happy-skills.sh --all
 ```
 
 不使用脚本时等价命令：
