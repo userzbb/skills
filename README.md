@@ -112,7 +112,9 @@ bash scripts/install-matlab-agentic-skills.sh
 
 ## 可选工具 · 安装 KiCad 分析与 PCB 工具
 
-[KiCad 工具说明](docs/kicad-tools.md) 汇总第三方 KiCad 分析 Skills（上游 [aklofas/kicad-happy](https://github.com/aklofas/kicad-happy)）、Kelvin 编辑器/CLI/MCP 配置，以及可选的 PDF→KiCad 导入工具。使用独立的[安装脚本](scripts/install-kicad-happy-skills.sh)直接安装上游全部 Skills：
+[KiCad 工具说明](docs/kicad-tools.md) 汇总第三方 KiCad 分析 Skills（上游 [aklofas/kicad-happy](https://github.com/aklofas/kicad-happy)）、KiCad 9/10 MCP（[mixelpixx/KiCAD-MCP-Server](https://github.com/mixelpixx/KiCAD-MCP-Server)）、Kelvin 编辑器/CLI/MCP 配置，以及可选的 PDF→KiCad 导入工具。
+
+安装 kicad-happy 全部 Skills 到 `~\.agents\skills`（不安装 KiCad、Kelvin 或 MCP 服务器）：
 
 ```bash
 # 先预览
@@ -122,7 +124,17 @@ bash scripts/install-kicad-happy-skills.sh --dry-run
 bash scripts/install-kicad-happy-skills.sh
 ```
 
-脚本只安装 Skills 到 `~\.agents\skills`，不安装 KiCad、Kelvin 或 MCP 服务器；Kelvin（KiCad 10 编辑器 + MCP）与 `mixelpixx/KiCAD-MCP-Server`、`lucatib/kicad-mcp`（PDF 导入）的安装和 MCP 配置步骤见 [KiCad 工具说明](docs/kicad-tools.md)。
+安装 mixelpixx/KiCAD-MCP-Server（KiCad 9/10 MCP，需要本机 KiCad 9/10、Node.js 与 KiCad Python；脚本会构建并注册到 Magpie 的 `kicad` 服务）：
+
+```bash
+# 先预览
+bash scripts/install-kicad-mcp-server.sh --dry-run
+
+# 安装并注册到 Magpie
+bash scripts/install-kicad-mcp-server.sh
+```
+
+Kelvin（KiCad 10 编辑器 + MCP）、PDF 导入（`lucatib/kicad-mcp`，`uvx qbtapp-kicad-mcp`）的安装和 MCP 配置步骤见 [KiCad 工具说明](docs/kicad-tools.md)。
 
 ## 延伸阅读
 

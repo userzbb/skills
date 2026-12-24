@@ -50,10 +50,10 @@ npx skills add aklofas/kicad-happy --skill kicad -g -a universal -y
 Windows 安装（manual）：
 
 1. 从 [Releases](https://github.com/hridaya423/kelvin/releases) 下载 `Kelvin-windows-x64.exe` 和 `SHA256SUMS`，校验 SHA256。
-2. 该 exe 是 7z 自解压包，解压后得到 `Kelvin/Kelvin.exe` 和 `Kelvin/kelvin-cli.exe`；可解压到 `F:\Program Files\Kelvin`。
+2. 该 exe 是 7z 自解压包，解压后可得到 `Kelvin.exe` 与 `kelvin-cli.exe`；可解压到 `F:\Program Files\Kelvin`。
 3. 安装目录需要当前用户写权限（`state\running-0.2.3` 锁文件与自带更新），例如：
    `icacls "F:\Program Files\Kelvin" /grant "<user>:(OI)(CI)M" /T`
-4. 验证：`"F:\Program Files\Kelvin\Kelvin\kelvin-cli.exe" version` → `0.2.3`。
+4. 验证：`"F:\Program Files\Kelvin\kelvin-cli.exe" version` → `0.2.3`。
 
 CLI 常用命令：
 
@@ -73,7 +73,7 @@ MCP 配置（stdio JSON，任意 MCP client）：
 {
   "mcpServers": {
     "kelvin": {
-      "command": "F:\\Program Files\\Kelvin\\Kelvin\\kelvin-cli.exe",
+      "command": "F:\\Program Files\\Kelvin\\kelvin-cli.exe",
       "args": ["mcp"]
     }
   }
@@ -83,7 +83,7 @@ MCP 配置（stdio JSON，任意 MCP client）：
 使用 Magpie 时：
 
 ```bash
-magpie library mcp add kelvin "F:\Program Files\Kelvin\Kelvin\kelvin-cli.exe" mcp --local
+magpie library mcp add kelvin "F:\Program Files\Kelvin\kelvin-cli.exe" mcp --local
 magpie library mcp show kelvin
 ```
 
@@ -91,22 +91,84 @@ magpie library mcp show kelvin
 
 GUI 用法：运行 `Kelvin.exe`，打开项目副本，`Ctrl+J` 调出内置 agent（Review 模式）。
 
-## 3. 可选：把 PDF 原理图转换为 KiCad 工程
+## 3. KiCad 9/10 MCP：`mixelpixx/KiCAD-MCP-Server`
 
-上面的 skill 与 Kelvin 都不把 PDF 写成 `.kicad_sch`。需要该能力时增加 MCP server：
+- 上游：<https://github.com/mixelpixx/KiCAD-MCP-Server>（MIT，4.1K stars，stable 分支 v2.10.0）
+- 性质：Python（KiCad SWIG `pcbnew`）+ TypeScript 的 MCP server，约 260 个工具：项目管理、PCB/元件/布线（17）、原理图（46）、ERC/DRC、导出（Gerber/PDF/STEP）、封装与符号库、封装/符号创建、datasheet、JLCPCB 元件库、Freerouting 自动布线、IPC 实时 UI 等。
+- 前置：KiCad 9/10（含自带 Python 与 `pcbnew`）、Node.js 18+、npm、git、KiCad Python 依赖（脚本自动安装）。
+- **不导入 PDF 原理图**；PDF 需要下一节的 `lucatib/kicad-mcp`。
 
-| 工具 | 说明 |
-| --- | --- |
-| `lucatib/kicad-mcp`（5 stars，很新） | `import_pdf` 从 CAD 打印出的**矢量 PDF** 重建 KiCad 工程，校验网表并列出 `to_review` 项；`import_pdf_image` 处理扫描 PDF；`import_orcad` 读 OrCAD `.DSN`。要求 KiCad 10，`uvx qbtapp-kicad-mcp doctor`。使用前审阅代码并人工核对。 |
-| `mixelpixx/KiCAD-MCP-Server`（4.1K stars，MIT） | KiCad 9/10 的 264 工具 MCP server（原理图/PCB/ERC-DRC/Freerouting/JLCPCB），需要本机安装 KiCad 9/10、Node.js 和 KiCad Python（`import pcbnew`）。 |
+安装（本仓库脚本）：
 
-## 4. 推荐组合
+```bash
+# 先预览
+bash scripts/install-kicad-mcp-server.sh --dry-run
+
+# 安装（默认 $HOME/KiCAD-MCP-Server，自动注册到 Magpie，名称 kicad）
+bash scripts/install-kicad-mcp-server.sh
+
+# 指定目录与 KiCad Python
+INSTALL_DIR="F:\Program Files\KiCAD-MCP-Server" \
+KICAD_PYTHON="F:\Program Files\KiCad\10.0\bin\python.exe" \
+  bash scripts/install-kicad-mcp-server.sh
+```
+
+脚本等价于：
+
+```bash
+git clone --depth 1 --branch stable https://github.com/mixelpixx/KiCAD-MCP-Server.git "$INSTALL_DIR"
+( cd "$INSTALL_DIR" && npm install && npm run build )
+"$KICAD_PYTHON" -m pip install -r "$INSTALL_DIR/requirements.txt"
+magpie library mcp add kicad node "$INSTALL_DIR/dist/index.js" \
+  env=KICAD_PYTHON="$KICAD_PYTHON" env=LOG_LEVEL=error --local
+magpie library sync
+```
+
+MCP 配置（任意 MCP client）：
+
+```json
+{
+  "mcpServers": {
+    "kicad": {
+      "command": "node",
+      "args": ["F:\\Program Files\\KiCAD-MCP-Server\\dist\\index.js"],
+      "env": {
+        "KICAD_PYTHON": "F:\\Program Files\\KiCad\\10.0\\bin\\python.exe",
+        "LOG_LEVEL": "error"
+      }
+    }
+  }
+}
+```
+
+上游也提供 `setup-windows.ps1`（会改写 Claude Desktop 等客户端配置，按需使用）。升级：`git pull && npm install && npm run build`。
+
+## 4. PDF 原理图转为 KiCad 工程：`lucatib/kicad-mcp`
+
+- 上游：<https://github.com/lucatib/kicad-mcp>（5 stars，很新，v0.6.0）
+- 包名：`qbtapp-kicad-mcp`，通过 uv 运行；要求 KiCad 10（实测 10.0.6–10.0.9）。
+- 能力：`import_pdf` 从 CAD 打印出的**矢量 PDF**（Altium/KiCad/OrCAD/Eagle）重建 KiCad 工程（原理图 `.kicad_sch` + 项目符号库 + 多页 root 子树），校验网表并列出 `to_review`；`import_pdf_image` 处理扫描 PDF（需 `[image]` 额外依赖）；`import_orcad` 读 OrCAD `.DSN`；另有约 174 个工具。
+- 使用前审阅代码，转换后人工核对（尤其引脚/位号/网络名）。
+
+```bash
+uvx qbtapp-kicad-mcp doctor              # 检测 KiCad 10 并准备运行时
+uvx qbtapp-kicad-mcp                     # 作为 stdio MCP server 运行
+```
+
+Magpie 注册（可选）：
+
+```bash
+magpie library mcp add kicad-pdf uvx qbtapp-kicad-mcp --local
+```
+
+## 5. 推荐组合
 
 | 目标 | 组合 |
 | --- | --- |
 | 审阅/检查 KiCad 工程、读 PDF 参考设计 | `kicad-happy`（`scripts/install-kicad-happy-skills.sh`） |
 | 直接编辑、布局布线、DRC、渲染 KiCad 10 工程 | Kelvin GUI + Kelvin MCP |
-| PDF 原理图转 `.kicad_sch` | 追加 `lucatib/kicad-mcp` 的 `import_pdf`，逐项人工核对 |
-| KiCad 9/10 原生深度自动化 | 安装 KiCad 9/10 + `mixelpixx/KiCAD-MCP-Server` |
+| KiCad 9/10 原生深度自动化（含 Freerouting/JLCPCB） | `mixelpixx/KiCAD-MCP-Server`（`scripts/install-kicad-mcp-server.sh`） |
+| PDF 原理图转 `.kicad_sch` | `lucatib/kicad-mcp` 的 `import_pdf`，逐项人工核对 |
+| 手工从零画板 | Kelvin `kelvin.build({parts,nets,...})` 或 KiCAD-MCP-Server |
 
 对 AX7Z020：官方 PDF 是矢量 PDF；转换后必须用 `pins.csv` 逐球核对，重点是 PHY straps（地址 1）、VCCIO35 跳线（J28/J29 不能同时短接）、LED/KEY。
