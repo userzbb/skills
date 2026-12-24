@@ -1,0 +1,115 @@
+# KiCad 分析与 PCB 工具（第三方 Skills / 编辑器 / MCP）
+
+本页说明 KiCad 相关的**第三方** Skills、编辑器与 MCP 配置。它们都不随本仓库 vendoring，按需安装。
+
+## 1. KiCad 分析与 PDF 原理图：`aklofas/kicad-happy`
+
+- 上游：<https://github.com/aklofas/kicad-happy>（MIT，2.1K stars，1.7K installs）
+- 性质：纯 Python 3.10+ 的 Skills，**不需要安装 KiCad**；直接解析 `.kicad_sch`、`.kicad_pcb`、Gerber，或读取 PDF 原理图作为参考设计。
+- 安全审计：`kicad` 在 skills.sh 上为 Gen **Safe**、Socket **Critical（gptAnomaly）**、Snyk **Medium**。启用前查看 `SKILL.md` 与 `scripts/`。
+
+安装（本仓库脚本，全局安装到 `~/.agents/skills`）：
+
+```bash
+# 先预览
+bash scripts/install-kicad-happy-skills.sh --dry-run
+
+# 安装推荐组合（6 个）：kicad spice emc datasheets bom jlcpcb
+bash scripts/install-kicad-happy-skills.sh
+
+# 需要全部 11 个上游 skills
+bash scripts/install-kicad-happy-skills.sh --all
+```
+
+不使用脚本时等价命令：
+
+```bash
+npx skills add aklofas/kicad-happy --skill kicad -g -a universal -y
+```
+
+上游各 skill 分工：
+
+| Skill | 用途 |
+| --- | --- |
+| `kicad` | 解析原理图/PCB/Gerber，读 PDF 参考设计；网表追踪、BOM 提取、ERC/DRC/DFM 检查、电源树/稳压电路分析 |
+| `spice` | 为识别出的子电路生成 SPICE testbench，验证滤波器/增益/分压比 |
+| `emc` | EMC 预合规规则检查（辐射、PDN、差分对偏斜、ESD 等） |
+| `datasheets` | 从 datasheet PDF 提取引脚、电气特性、外设、拓扑 |
+| `bom` | BOM 分析、比价、采购跟踪 CSV、按供应商生成订单文件 |
+| `digikey` / `mouser` / `lcsc` / `element14` | 元件搜索与 datasheet 获取 |
+| `jlcpcb` / `pcbway` | 打样/贴片设计规则与下单流程 |
+
+用法：装好后直接对 Agent 说「用 kicad skill 评审 `board.kicad_pcb` 和它的原理图」「从 `ax7z010_ax7z020_SCH.pdf` 第 8 页提取 PHY 周边元件和网络」。
+
+注意：`kicad` skill 只做分析与参考提取，**不会把 PDF 转成 `.kicad_sch` 工程**；它也不包含 EMC/SPICE（那是独立的 `emc`/`spice` skill）。
+
+## 2. Kelvin 编辑器、CLI 与 MCP：`hridaya423/kelvin`
+
+- 上游：<https://github.com/hridaya423/kelvin>（GPL-3.0，1.0K stars，v0.2.3 beta）
+- 性质：Rust 写的独立 KiCad 10 编辑器，直接打开/保存 KiCad 10 文件，**不需要安装 KiCad**；带 CLI 与 MCP server。
+- 支持 Altium / Allegro / PADS / EasyEDA / Eagle 等导入，**不支持 PDF**。
+- Beta 注意：只打开项目副本；KiCad 与 Kelvin 的规则检查可能有差异，见上游 `docs/deviations.md`。
+
+Windows 安装（manual）：
+
+1. 从 [Releases](https://github.com/hridaya423/kelvin/releases) 下载 `Kelvin-windows-x64.exe` 和 `SHA256SUMS`，校验 SHA256。
+2. 该 exe 是 7z 自解压包，解压后得到 `Kelvin/Kelvin.exe` 和 `Kelvin/kelvin-cli.exe`；可解压到 `F:\Program Files\Kelvin`。
+3. 安装目录需要当前用户写权限（`state\running-0.2.3` 锁文件与自带更新），例如：
+   `icacls "F:\Program Files\Kelvin" /grant "<user>:(OI)(CI)M" /T`
+4. 验证：`"F:\Program Files\Kelvin\Kelvin\kelvin-cli.exe" version` → `0.2.3`。
+
+CLI 常用命令：
+
+```text
+kelvin-cli.exe version
+kelvin-cli.exe pcb fab BOARD --preset ...     # 制造包
+kelvin-cli.exe pcb ibom BOARD                 # 交互式 HTML BOM
+kelvin-cli.exe pcb autoroute BOARD            # 自动布线
+kelvin-cli.exe mcp                            # stdio MCP server
+kelvin-cli.exe mcp --attach                   # 连到已打开的 Kelvin GUI
+kelvin-cli.exe mcp --full-tools               # 展开全部 690 个工具
+```
+
+MCP 配置（stdio JSON，任意 MCP client）：
+
+```json
+{
+  "mcpServers": {
+    "kelvin": {
+      "command": "F:\\Program Files\\Kelvin\\Kelvin\\kelvin-cli.exe",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+使用 Magpie 时：
+
+```bash
+magpie library mcp add kelvin "F:\Program Files\Kelvin\Kelvin\kelvin-cli.exe" mcp --local
+magpie library mcp show kelvin
+```
+
+默认 4 个工具：`open`、`search`、`do`、`render`（上下文友好）；需要全量工具时把 args 改为 `["mcp","--full-tools"]`。`kelvin-cli.exe mcp --attach` 可连接到 Kelvin GUI 中打开的工程，由 GUI 的 Review 面板逐条批准修改。
+
+GUI 用法：运行 `Kelvin.exe`，打开项目副本，`Ctrl+J` 调出内置 agent（Review 模式）。
+
+## 3. 可选：把 PDF 原理图转换为 KiCad 工程
+
+上面的 skill 与 Kelvin 都不把 PDF 写成 `.kicad_sch`。需要该能力时增加 MCP server：
+
+| 工具 | 说明 |
+| --- | --- |
+| `lucatib/kicad-mcp`（5 stars，很新） | `import_pdf` 从 CAD 打印出的**矢量 PDF** 重建 KiCad 工程，校验网表并列出 `to_review` 项；`import_pdf_image` 处理扫描 PDF；`import_orcad` 读 OrCAD `.DSN`。要求 KiCad 10，`uvx qbtapp-kicad-mcp doctor`。使用前审阅代码并人工核对。 |
+| `mixelpixx/KiCAD-MCP-Server`（4.1K stars，MIT） | KiCad 9/10 的 264 工具 MCP server（原理图/PCB/ERC-DRC/Freerouting/JLCPCB），需要本机安装 KiCad 9/10、Node.js 和 KiCad Python（`import pcbnew`）。 |
+
+## 4. 推荐组合
+
+| 目标 | 组合 |
+| --- | --- |
+| 审阅/检查 KiCad 工程、读 PDF 参考设计 | `kicad-happy`（`scripts/install-kicad-happy-skills.sh`） |
+| 直接编辑、布局布线、DRC、渲染 KiCad 10 工程 | Kelvin GUI + Kelvin MCP |
+| PDF 原理图转 `.kicad_sch` | 追加 `lucatib/kicad-mcp` 的 `import_pdf`，逐项人工核对 |
+| KiCad 9/10 原生深度自动化 | 安装 KiCad 9/10 + `mixelpixx/KiCAD-MCP-Server` |
+
+对 AX7Z020：官方 PDF 是矢量 PDF；转换后必须用 `pins.csv` 逐球核对，重点是 PHY straps（地址 1）、VCCIO35 跳线（J28/J29 不能同时短接）、LED/KEY。

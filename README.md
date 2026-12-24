@@ -1,12 +1,11 @@
 # Agent Skills
 
-本仓库提供三个可独立安装的 Skill。点击名称查看使用说明，或在项目目录运行对应的安装命令。
+本仓库提供两个可独立安装的 Skill。点击名称查看使用说明，或在项目目录运行对应的安装命令。
 
 | Skill | 用途 | 安装命令 |
 | --- | --- | --- |
 | [ax7z020](ax7z020/SKILL.md) | ALINX 黑金 AX7Z020 非 B 版板级资料，含引脚表、MIO、启动、供电与连接器信息 | `npx skills add userzbb/skills --skill ax7z020` |
 | [typst-resume](typst-resume/SKILL.md) | 用 Typst 生成和排版中文单页技术简历，支持照片、技能图标和 PDF 导出 | `npx skills add userzbb/skills --skill typst-resume` |
-| [kicad](kicad/SKILL.md) | KiCad 工程与 PDF 原理图分析：原理图/PCB/Gerber/BOM/ERC-DRC/EMC/SPICE 评审（上游 [aklofas/kicad-happy](https://github.com/aklofas/kicad-happy)） | `npx skills add userzbb/skills --skill kicad` |
 
 ## 通过 skills.sh 安装
 
@@ -22,10 +21,10 @@ npx skills add userzbb/skills --skill ax7z020
 npx skills add userzbb/skills --skill typst-resume
 ```
 
-**全部安装**，运行下面的命令并按提示选择 Agent。
+**两个都安装**，运行下面的命令并按提示选择 Agent。
 
 ```bash
-npx skills add userzbb/skills --skill ax7z020 typst-resume kicad
+npx skills add userzbb/skills --skill ax7z020 typst-resume
 ```
 
 默认安装到当前项目。要在多个项目中使用，可在安装命令末尾加 `-g`。要指定 Agent，可加 `--agent codex` 或 `--agent claude-code`。
@@ -63,12 +62,6 @@ typst compile resume.typ resume.pdf
 ```
 
 模板源自 [OrangeX4/Chinese-Resume-in-Typst](https://github.com/OrangeX4/Chinese-Resume-in-Typst)，图标来自 Simple Icons 与 Font Awesome。
-
-### kicad
-
-可以让 Agent 审阅 KiCad 原理图、PCB、Gerber，或分析 PDF 原理图：例如「用 kicad skill 评审 `board.kicad_pcb` 和它的原理图」「从 `ax7z010_ax7z020_SCH.pdf` 第 8 页提取 BOM 和网络」。
-
-脚本为纯 Python 3.10+，不需要安装 KiCad。上游 `aklofas/kicad-happy` 还有 `bom`、`emc`、`spice`、`datasheets`、`jlcpcb` 等配套 skill，按需从上游单独安装。安全审计提示：Gen Safe、Socket Critical（gptAnomaly）、Snyk Medium；使用前建议阅读 `SKILL.md` 和脚本。
 
 ## 可选工具 · 批量安装第三方 DevOps / SRE Skills
 
@@ -119,6 +112,23 @@ bash scripts/install-matlab-agentic-skills.sh --all
 ```
 
 脚本只安装 Skills 到 `~\.agents\skills`，不安装 MATLAB MCP Server 或 MATLAB 工具箱；使用 Magpie 时，Library 接管与启用由用户在 Magpie 中手动完成。完整安装、MATLAB/Simulink Agentic Toolkit 的区别，以及通过 Magpie 统一代理 `matlab` MCP 的配置步骤，见 [MathWorks Agentic Skills 安装说明](docs/matlab-agentic-skills.md)。
+
+## 可选工具 · 安装 KiCad 分析与 PCB 工具
+
+[KiCad 工具说明](docs/kicad-tools.md) 汇总第三方 KiCad 分析 Skills（上游 [aklofas/kicad-happy](https://github.com/aklofas/kicad-happy)）、Kelvin 编辑器/CLI/MCP 配置，以及可选的 PDF→KiCad 导入工具。使用独立的[安装脚本](scripts/install-kicad-happy-skills.sh)安装 kicad-happy：
+
+```bash
+# 先预览
+bash scripts/install-kicad-happy-skills.sh --dry-run
+
+# 安装推荐组合（6 个）：kicad spice emc datasheets bom jlcpcb
+bash scripts/install-kicad-happy-skills.sh
+
+# 需要全部 11 个上游 skills
+bash scripts/install-kicad-happy-skills.sh --all
+```
+
+脚本只安装 Skills 到 `~\.agents\skills`，不安装 KiCad、Kelvin 或 MCP 服务器；Kelvin（KiCad 10 编辑器 + MCP）与 `mixelpixx/KiCAD-MCP-Server`、`lucatib/kicad-mcp`（PDF 导入）的安装和 MCP 配置步骤见 [KiCad 工具说明](docs/kicad-tools.md)。
 
 ## 延伸阅读
 
