@@ -94,7 +94,14 @@ bash scripts/install-ross-skills.sh --dry-run
 bash scripts/install-ross-skills.sh
 ```
 
-脚本只安装 Skills，不安装 Vivado、Vitis、PDM 或 MCP 服务器。前置要求、MCP 配置和完整清单见 [Ross Skills 安装说明](docs/ross-skills.md)。
+脚本只安装 Skills，不安装 Vivado、Vitis、PDM 或 MCP 服务器。Ross 的 MCP 服务器直接用 [Ross MCP Server Bundle 安装脚本](scripts/install-ross-mcp-bundle.sh) 下载并注册到 Magpie（一个包带 chipscope / pdm / vivado-mcp-server / xsdb）：
+
+```bash
+bash scripts/install-ross-mcp-bundle.sh --dry-run
+bash scripts/install-ross-mcp-bundle.sh
+```
+
+前置要求、MCP 配置和完整清单见 [Ross Skills 安装说明](docs/ross-skills.md)，bundle 参数见 [Ross MCP Server Bundle 安装说明](docs/ross-mcp-bundle.md)。
 
 ## 可选工具 · 安装 MathWorks MATLAB / Simulink Agentic Skills
 

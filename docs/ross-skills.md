@@ -24,7 +24,14 @@
 - `amd-doc-search`：AMD 文档搜索，按[官方说明](https://ross.amd.com/chat#setup)配置
 - AMD 工具下载：[Ross Agentic AI 下载页](https://www.amd.com/en/support/downloads/ross-agentic-ai.html)
 
-需要配置或修复这些 MCP 时，可以使用 Ross 自带的 `ross-setup` Skill。
+**配置 MCP：直接装 Ross MCP Server Bundle**（一个压缩包含 chipscope / pdm / vivado-mcp-server / xsdb 四个服务器，Windows + Linux）：
+
+```bash
+bash scripts/install-ross-mcp-bundle.sh --dry-run
+bash scripts/install-ross-mcp-bundle.sh
+```
+
+脚本从 AMD OMS 下载 `ross-mcp-bundle-<version>.tar.gz`（默认 `2026.12.1`，与 [Ross release](https://github.com/Xilinx/ross-ai-assistant/releases/tag/2026.12.1) 对应），解压后把四个 MCP 注册到 Magpie。详细参数、AMD token 和本地文件用法见 [Ross MCP Server Bundle 安装说明](ross-mcp-bundle.md)。也可以使用 Ross 自带的 `ross-setup` Skill 修复/升级现有配置；两种方式不要同时跑。
 
 ## 安装
 

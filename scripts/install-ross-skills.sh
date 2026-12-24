@@ -2,6 +2,7 @@
 # Install the AMD Ross hardware skill set globally with the Skills CLI.
 # Upstream: Xilinx/ross-ai-assistant (third-party, not vendored here).
 # This script only installs skills; it does not install AMD tools or MCP servers.
+# For the MCP servers, run scripts/install-ross-mcp-bundle.sh (Ross MCP Server Bundle).
 
 set -euo pipefail
 
